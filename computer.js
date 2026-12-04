@@ -9,6 +9,8 @@ function drawTable({ texture, pos }) {
 }
 
 function update(computer) {
+    console.log(computer.state);
+
     if (computer.state === "active") {
         r.DrawRectangle(327, 230, 64, 24, r.BLACK);
         r.DrawRectangle(329, 232, 60, 20, r.WHITE);
