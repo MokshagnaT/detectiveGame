@@ -4,7 +4,12 @@ function drawTexture({ texture, pos }) {
     r.DrawTextureEx(texture, pos, 0, 0.5, r.WHITE);
 }
 
-function update(piano) {
+function drawPianoGame(piano) {
+    r.DrawRectangle(170, 70, 660, 460, r.BLACK);
+    r.DrawRectangle(200, 100, 600, 400, r.WHITE);
+}
+
+function update(piano, world) {
     if (piano.state === "active") {
         r.DrawRectangle(327, 230, 64, 24, r.BLACK);
         r.DrawRectangle(329, 232, 60, 20, r.WHITE);
@@ -12,14 +17,15 @@ function update(piano) {
         // change it to check getmousex and y coordinates to detect play next time
         if (r.IsKeyPressed(r.KEY_ENTER)) {
             piano.state = "play";
+            // world.gameState = "piano";
         }
     }
-    if (piano.state === "play") {
-        if (r.IsKeyPressed(r.KEY_Q)) {
-            piano.state = "active";
-        }
+    if (r.IsKeyPressed(r.KEY_Q)) {
+        piano.state = "active";
+        world.gameState = "intro";
     }
-    // return piano.state;
+
+    // make an object that contains function references to different updates based on game state
 }
 
-module.exports = { drawTexture, update };
+module.exports = { drawTexture, update, drawPianoGame };

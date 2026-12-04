@@ -13,6 +13,7 @@ function setup() {
     const gameState = "intro";
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(window.width, window.height, "Detective Game");
+    r.InitAudioDevice();
 
     const detective = {
         texture: r.LoadTexture("./detective.png"),
@@ -32,6 +33,12 @@ function setup() {
         texture: r.LoadTexture("./piano.png"),
         pos: { x: 115, y: 220 },
         boundary: { x: 356, y: 357 },
+        playlist: [
+            r.LoadSound("./noteA.mp3"),
+            r.LoadSound("./noteB.mp3"),
+            r.LoadSound("./noteC.mp3"),
+        ],
+        currentNote: -1,
         state: "inactive",
     };
 
@@ -60,10 +67,10 @@ function update(world) {
     if (!detective.isOverlappingPiano(world.detective, world.piano)) {
         world.piano.state = "inactive";
     }
-    piano.update(world.piano);
+    piano.update(world.piano, world);
 
     if (
-        detective.isOverlappingPiano(world.detective, world.computer) &&
+        detective.isOverlappingComputer(world.detective, world.computer) &&
         world.computer.state !== "play"
     ) {
         world.computer.state = "active";
@@ -85,6 +92,9 @@ function draw(world) {
     detective.drawTexture(world.detective);
     computer.drawTable(world.table);
     computer.drawTexture(world.computer);
+    if (world.piano.state === "play") {
+        piano.drawPianoGame(piano);
+    }
     r.EndDrawing();
 }
 
