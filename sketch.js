@@ -3,6 +3,7 @@ const detective = require("./detective");
 const room = require("./room");
 const piano = require("./piano");
 const computer = require("./computer");
+const exit = require("./exit");
 
 function running() {
     return !r.WindowShouldClose();
@@ -11,6 +12,7 @@ function running() {
 function setup() {
     const window = { width: 1000, height: 600 };
     const gameState = "intro";
+    const code = 2184;
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(window.width, window.height, "Detective Game");
     r.InitAudioDevice();
@@ -56,9 +58,20 @@ function setup() {
         texture: r.LoadTexture("./table.png"),
         pos: { x: 700, y: 360 },
     };
+    const exit = { state: "inactive", userGuess: "" };
     r.SetTargetFPS(50);
 
-    return { window, detective, gameState, room, piano, computer, table };
+    return {
+        window,
+        detective,
+        gameState,
+        room,
+        piano,
+        computer,
+        table,
+        code,
+        exit,
+    };
 }
 
 function update(world) {
@@ -73,8 +86,8 @@ function update(world) {
         if (!detective.isOverlappingPiano(world.detective, world.piano)) {
             world.piano.state = "inactive";
         }
-        piano.update(world.piano, world);
     }
+    piano.update(world.piano, world);
 
     if (
         detective.isOverlappingComputer(world.detective, world.computer) &&
@@ -85,23 +98,50 @@ function update(world) {
     if (!detective.isOverlappingComputer(world.detective, world.computer)) {
         world.computer.state = "inactive";
     }
-    computer.update(world.computer);
+    computer.update(world.computer, world);
 
     detective.update(world.detective);
+    if (
+        detective.isOverlappingExit(world.detective) &&
+        !detective.isOverlappingComputer(world.detective, world.computer)
+    ) {
+        world.exit.state = "active";
+    } else {
+        world.exit.state = "inactive";
+    }
+    exit.update(world.exit, world);
 }
 
 function draw(world) {
     r.BeginDrawing();
 
-    r.ClearBackground(r.DARKBLUE);
+    r.ClearBackground(r.SKYBLUE);
     room.drawTexture(world.room.texture);
+    exit.draw();
     piano.drawTexture(world.piano);
     detective.drawTexture(world.detective);
     computer.drawTable(world.table);
     computer.drawTexture(world.computer);
-    // if (world.piano.state === "play") {
     if (world.gameState === "piano") {
         piano.drawPianoGame(world.piano);
+    }
+    if (world.gameState === "computer") {
+        computer.drawComputerGame(world.computer.play);
+    }
+
+    if (
+        world.gameState === "exit" &&
+        world.computer.play.game.state === "won" &&
+        world.piano.state === "done"
+    ) {
+        exit.enterCode(world.code);
+        r.DrawText(world.exit.userGuess, 425, 195, 40, r.BLACK);
+    }
+
+    if (world.gameState === "finished") {
+        // r.ClearBackground(r.BLACK);
+        r.DrawRectangle(0, 0, 1000, 600, r.DARKGREEN);
+        r.DrawText("YOU WON THE GAME!", 250, 200, 50, r.WHITE);
     }
     r.EndDrawing();
 }

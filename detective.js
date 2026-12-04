@@ -6,6 +6,13 @@ function drawTexture({ texture, pos }) {
 
 // ADD OVERLAP FUNCTION SO HE DOESN"T MOVE ON TO OBJECTS
 
+function isOverlappingExit(detective) {
+    return r.CheckCollisionRecs(
+        { x: detective.pos.x, y: detective.pos.y, width: 100, height: 100 },
+        { x: 650, y: 180, width: 90, height: 134 },
+    );
+}
+
 function isOverlappingPiano(detective, piano) {
     return (
         detective.pos.x <= piano.boundary.x &&
@@ -19,7 +26,6 @@ function isOverlappingComputer(detective, computer) {
 
 function update(detective) {
     const { pos, boundary } = detective;
-    // console.log(pos);
 
     if (pos.y > boundary.top && r.IsKeyDown(r.KEY_UP)) {
         detective.pos.y -= detective.speed;
@@ -40,4 +46,5 @@ module.exports = {
     update,
     isOverlappingPiano,
     isOverlappingComputer,
+    isOverlappingExit,
 };

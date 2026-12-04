@@ -18,8 +18,6 @@ const areArraysEqual = function (a, b) {
     return true;
 };
 
-function checkMusic(piano) {}
-
 function playPianoKeys(piano) {
     const mousePosition = r.GetMousePosition();
     for (let i = 0; i < 3; i++) {
@@ -28,7 +26,6 @@ function playPianoKeys(piano) {
             r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)
         ) {
             piano.idle = false;
-            console.log(piano);
 
             r.PlaySound(piano.playlist[i]);
             piano.attempt.push(i);
@@ -40,6 +37,8 @@ function playPianoKeys(piano) {
         ) {
             piano.win = true;
             piano.state = "done";
+            r.DrawText("YOU WON! CODE: 2184", 140, 520, 30, r.GREEN);
+            return;
         }
 
         if (
@@ -76,9 +75,6 @@ function drawPianoGame(piano) {
 }
 
 function clickedListen() {
-    // const mouseX = r.GetMouseX();
-    // const mouseY = r.GetMouseY();
-    // return mouseX <
     const listenButtonBounds = { x: 400, y: 100, width: 200, height: 70 };
     const mousePosition = r.GetMousePosition();
     if (
@@ -92,7 +88,9 @@ function clickedListen() {
 
 function update(piano, world) {
     if (piano.state === "done") {
-        world.gameState = "intro";
+        if (r.IsKeyPressed(r.KEY_Q)) {
+            world.gameState = "intro";
+        }
         return;
     }
 
@@ -102,7 +100,6 @@ function update(piano, world) {
         r.DrawText("PLAY", 333, 232, 20, r.BLACK);
         // change it to check getmousex and y coordinates to detect play next time
         if (r.IsKeyPressed(r.KEY_ENTER)) {
-            // world.gameState = "play";
             world.gameState = "piano";
         }
     }
@@ -119,11 +116,8 @@ function update(piano, world) {
         if (isCurrentFinished) {
             piano.currentNote++;
             if (piano.currentNote < piano.playlist.length) {
-                console.log(piano.currentNote);
                 r.PlaySound(piano.playlist[piano.currentNote]);
             } else {
-                console.log(piano.playlist);
-
                 piano.state = "active";
                 piano.currentNote = -1;
             }
