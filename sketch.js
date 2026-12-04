@@ -37,6 +37,8 @@ function setup() {
             r.LoadSound("./noteA.mp3"),
             r.LoadSound("./noteB.mp3"),
             r.LoadSound("./noteC.mp3"),
+            r.LoadSound("./noteC.mp3"),
+            r.LoadSound("./noteA.mp3"),
         ],
         currentNote: -1,
         state: "inactive",

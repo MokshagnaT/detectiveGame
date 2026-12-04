@@ -7,6 +7,21 @@ function drawTexture({ texture, pos }) {
 function drawPianoGame(piano) {
     r.DrawRectangle(170, 70, 660, 460, r.BLACK);
     r.DrawRectangle(200, 100, 600, 400, r.WHITE);
+    if (piano.state === "play") {
+        const isCurrentFinished =
+            piano.currentNote === -1 ||
+            !r.IsSoundPlaying(piano.playlist[piano.currentNote]);
+
+        if (isCurrentFinished) {
+            piano.currentNote++;
+            if (piano.currentNote < piano.playlist.length) {
+                console.log(piano.currentNote);
+                r.PlaySound(piano.playlist[piano.currentNote]);
+            } else {
+                piano.state = "idle";
+            }
+        }
+    }
 }
 
 function update(piano, world) {
