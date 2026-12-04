@@ -6,6 +6,17 @@ function drawTexture({ texture, pos }) {
 
 // ADD OVERLAP FUNCTION SO HE DOESN"T MOVE ON TO OBJECTS
 
+function isOverlappingPiano(detective, piano) {
+    return (
+        detective.pos.x <= piano.boundary.x &&
+        detective.pos.y <= piano.boundary.y
+    );
+}
+
+function isOverlappingComputer(detective, computer) {
+    return detective.pos.x >= computer.boundary.x;
+}
+
 function update(detective) {
     const { pos, boundary } = detective;
     // console.log(pos);
@@ -24,4 +35,9 @@ function update(detective) {
     }
 }
 
-module.exports = { drawTexture, update };
+module.exports = {
+    drawTexture,
+    update,
+    isOverlappingPiano,
+    isOverlappingComputer,
+};

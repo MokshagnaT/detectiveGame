@@ -25,18 +25,25 @@ function setup() {
             bottom: 422,
         },
     };
+
     const room = { texture: r.LoadTexture("./roomBG.png") };
+
     const piano = {
         texture: r.LoadTexture("./piano.png"),
         pos: { x: 115, y: 220 },
+        boundary: { x: 356, y: 357 },
+        state: "inactive",
     };
+
     const computer = {
         texture: r.LoadTexture("./computer.png"),
-        pos: { x: 700, y: 470 },
+        pos: { x: 760, y: 345 },
+        boundary: { x: 625 },
+        state: "inactive",
     };
     const table = {
         texture: r.LoadTexture("./table.png"),
-        pos: { x: 750, y: 430 },
+        pos: { x: 700, y: 360 },
     };
     r.SetTargetFPS(50);
 
@@ -44,6 +51,28 @@ function setup() {
 }
 
 function update(world) {
+    if (
+        detective.isOverlappingPiano(world.detective, world.piano) &&
+        world.piano.state !== "play"
+    ) {
+        world.piano.state = "active";
+    }
+    if (!detective.isOverlappingPiano(world.detective, world.piano)) {
+        world.piano.state = "inactive";
+    }
+    piano.update(world.piano);
+
+    if (
+        detective.isOverlappingPiano(world.detective, world.computer) &&
+        world.computer.state !== "play"
+    ) {
+        world.computer.state = "active";
+    }
+    if (!detective.isOverlappingComputer(world.detective, world.computer)) {
+        world.computer.state = "inactive";
+    }
+    computer.update(world.computer);
+
     detective.update(world.detective);
 }
 
@@ -54,8 +83,8 @@ function draw(world) {
     room.drawTexture(world.room.texture);
     piano.drawTexture(world.piano);
     detective.drawTexture(world.detective);
-    computer.drawTexture(world.computer);
     computer.drawTable(world.table);
+    computer.drawTexture(world.computer);
     r.EndDrawing();
 }
 
