@@ -53,6 +53,7 @@ function setup() {
         pos: { x: 760, y: 345 },
         boundary: { x: 625 },
         state: "inactive",
+        play: { game: { state: "" } },
     };
     const table = {
         texture: r.LoadTexture("./table.png"),
