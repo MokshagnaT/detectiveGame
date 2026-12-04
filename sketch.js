@@ -40,6 +40,8 @@ function setup() {
             r.LoadSound("./noteC.mp3"),
             r.LoadSound("./noteA.mp3"),
         ],
+        answer: [0, 1, 2, 2, 0],
+        attempt: [],
         currentNote: -1,
         state: "inactive",
     };
@@ -60,16 +62,19 @@ function setup() {
 }
 
 function update(world) {
-    if (
-        detective.isOverlappingPiano(world.detective, world.piano) &&
-        world.piano.state !== "play"
-    ) {
-        world.piano.state = "active";
+    if (world.piano.state != "done") {
+        if (
+            detective.isOverlappingPiano(world.detective, world.piano) &&
+            world.piano.state !== "play" &&
+            world.piano.state !== "listen"
+        ) {
+            world.piano.state = "active";
+        }
+        if (!detective.isOverlappingPiano(world.detective, world.piano)) {
+            world.piano.state = "inactive";
+        }
+        piano.update(world.piano, world);
     }
-    if (!detective.isOverlappingPiano(world.detective, world.piano)) {
-        world.piano.state = "inactive";
-    }
-    piano.update(world.piano, world);
 
     if (
         detective.isOverlappingComputer(world.detective, world.computer) &&
@@ -94,8 +99,9 @@ function draw(world) {
     detective.drawTexture(world.detective);
     computer.drawTable(world.table);
     computer.drawTexture(world.computer);
-    if (world.piano.state === "play") {
-        piano.drawPianoGame(piano);
+    // if (world.piano.state === "play") {
+    if (world.gameState === "piano") {
+        piano.drawPianoGame(world.piano);
     }
     r.EndDrawing();
 }
